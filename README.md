@@ -11,6 +11,42 @@ docker compose up --build
 Or set `DATABASE_URL` and `REDIS_URL` in `.env`, then `pip install -e .` and `uvicorn app.main:app`.
 Tables are created on startup. The dispatch worker runs inside the API process (`RUN_WORKER=true`), outside HTTP requests, and can also run alone with `python -m app.worker`.
 
+## Live
+
+https://tomato-live-odcn.onrender.com/docs (free hosting: the first request after idle can take a minute)
+
+## Test logins
+
+Password for all: `TomatoDemo123`. Use `POST /api/auth/login`, then paste the token into Authorize in `/docs`.
+
+| Role | Email |
+|---|---|
+| customer | customer@demo.tomato |
+| restaurant | restaurant@demo.tomato |
+| rider | rider@demo.tomato |
+| admin | admin@demo.tomato |
+
+## Environment
+
+See `.env.example`.
+
+## Feature status
+
+| Feature | Status |
+|---|---|
+| Auth, orders, state machine, idempotency, payments | Done, covered by tests |
+| Dispatch, offer expiry, capacity | Done, covered by tests and a local 300-order, 100-rider run |
+| SSE tracking and ETA | Done, tested locally; ETA is a straight-line estimate |
+| AI support | Template path tested; LLM tool-call path needs `OPENAI_API_KEY` and is untested |
+| Batching, surge radius, rate limiting | Implemented, no dedicated tests |
+
+## AI usage log
+
+| Tool | Used for |
+|---|---|
+| Kiro | Initial task plan and project scaffold (later replaced) |
+| Claude | Design, application code, tests, simulator, documentation, deployment configuration and setup help |
+
 ## API
 
 | Route | Who |

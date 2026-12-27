@@ -80,15 +80,17 @@ async def dispatch(order_id: str) -> bool:
 
 
 async def sweep():
-    async with Session.begin() as db:
-        await db.execute(
-            update(Offer).where(Offer.status == "PENDING", Offer.expires_at <= func.now()).values(status="EXPIRED")
-        )
     cutoff = time.time() - settings.RIDER_OFFLINE_SECONDS
     stale = await redis.zrangebyscore("riders:seen", 0, cutoff)
     if stale:
         await redis.zrem("riders:geo", *stale)
         await redis.zrem("riders:seen", *stale)
+    if not await redis.zcard("riders:seen"):
+        return
+    async with Session.begin() as db:
+        await db.execute(
+            update(Offer).where(Offer.status == "PENDING", Offer.expires_at <= func.now()).values(status="EXPIRED")
+        )
     async with Session() as db:
         waiting = (await db.scalars(
             select(Order.id).where(

@@ -10,11 +10,14 @@ from app import auth, dispatch, errors, evalhooks, orders, payments, riders, sup
 from app.config import settings
 from app.db import engine, init_db
 from app.redis_client import redis
+from app.seed import seed_demo
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     await init_db()
+    if settings.DEMO_LOGINS:
+        await seed_demo()
     await redis.ping()
     tasks = [asyncio.create_task(tracking.fan_out())]
     if settings.RUN_WORKER:
